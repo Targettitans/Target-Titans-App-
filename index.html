@@ -46,7 +46,37 @@ $('statsList').innerHTML='<div class="card"><table><tr><th>Spieler</th><th>Sp.</
 $('reportPlayer').innerHTML=m.map(x=>`<option value="${x.id}">${esc(x.player_name)}</option>`).join('')}
 window.createGame=async()=>{if(profile.role!=='captain')return alert('Nur der Kapitän darf Termine anlegen.');let starts_at=new Date($('gameDate').value+'T'+$('gameTime').value).toISOString();let {error}=await sb.from('games').insert({opponent:$('opponent').value,starts_at,venue:$('venue').value,address:$('address').value});if(error)return alert(error.message);$('gameForm').classList.add('hidden');await refresh()};
 window.castVote=async(id,status)=>{let dbStatus=String(status).toLowerCase().trim().replace(/\s+/g,'_');let {error}=await sb.from('votes').upsert({game_id:id,user_id:profile.id,status:dbStatus},{onConflict:'game_id,user_id'});if(error)alert(error.message);else refresh()};
-window.saveReport=async()=>{if(profile.role!=='captain')return alert('Nur der Kapitän darf Ergebnisse erfassen.');let {error}=await sb.from('player_stats').upsert({user_id:$('reportPlayer').value,games_delta:1,result:$('result').value,legs_won_delta:+$('legsW').value,legs_lost_delta:+$('legsL').value,one_eighties_delta:+$('tons').value,high_finish:+$('finish').value,average:$('average').value?+$('average').value:null});if(error)alert(error.message);else{alert('Ergebnis erfasst.');refresh()}};
+
+window.saveReport=async()=>{
+if(profile.role!=='captain')return alert('Nur der Kapitän darf Ergebnisse erfassen.');
+const playerId=$('reportPlayer').value;
+const {data:old,error:readError}=await sb.from('player_stats').select('*').eq('player_id',playerId).maybeSingle();
+if(readError)return alert(readError.message);
+const win=$('result').value==='win';
+const legsW=Number($('legsW').value||0);
+const legsL=Number($('legsL').value||0);
+const tons=Number($('tons').value||0);
+const finish=Number($('finish').value||0);
+const avg=$('average').value===''?null:Number($('average').value);
+const stats={
+player_id:playerId,
+games:(old?.games||0)+1,
+wins:(old?.wins||0)+(win?1:0),
+losses:(old?.losses||0)+(win?0:1),
+legs_won:(old?.legs_won||0)+legsW,
+legs_lost:(old?.legs_lost||0)+legsL,
+sets_won:old?.sets_won||0,
+sets_lost:old?.sets_lost||0,
+total_180s:(old?.total_180s||0)+tons,
+high_finish:Math.max(old?.high_finish||0,finish),
+best_finish:Math.max(old?.best_finish||0,finish),
+average:avg??old?.average??0
+};
+const {error}=await sb.from('player_stats').upsert(stats,{onConflict:'player_id'});
+if(error)alert(error.message);
+else{alert('Ergebnis erfolgreich gespeichert!');refresh()}
+};
+
 window.createInvite=async()=>{let {data,error}=await sb.rpc('create_team_invite');if(error)return alert(error.message);let link=location.origin+location.pathname+'?invite='+data;await navigator.clipboard.writeText(link);$('inviteOut').textContent='Einladungslink kopiert: '+link};
 function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const params=new URLSearchParams(location.search);if(params.get('invite')){$('invite').value=params.get('invite');showRegister()}
