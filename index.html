@@ -1,118 +1,307 @@
 <!doctype html>
-<html lang="de"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09110c"><title>TARGET TITANS</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<style> 
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09110c">
+<title>TARGET TITANS</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
 :root{color-scheme:dark;--bg:#080e0a;--panel:#121e16;--green:#49e878;--muted:#a8b8ac;--line:#2b4031}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4fff6;font:15px system-ui}header{padding:18px;display:flex;gap:12px;align-items:center;background:#09110c;border-bottom:1px solid var(--line);position:sticky;top:0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4fff6;font:15px system-ui}header{padding:18px;display:flex;gap:12px;align-items:center;background:#09110c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
 .logo{font-size:27px;background:#1a3b25;border-radius:12px;padding:8px}h1{font-size:18px;margin:0}header small{color:var(--green);letter-spacing:2px}
-main{max-width:760px;margin:auto;padding:16px 14px 80px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#101a13;border-top:1px solid var(--line);display:flex;justify-content:center}.tabs button{flex:1;max-width:150px;background:none;color:var(--muted);border:0;padding:12px 2px}.tabs button.active{color:var(--green);background:#1b3021}
+main{max-width:760px;margin:auto;padding:16px 14px 80px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#101a13;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:3}.tabs button{flex:1;max-width:150px;background:none;color:var(--muted);border:0;border-radius:0;padding:12px 2px}.tabs button.active{color:var(--green);background:#1b3021}
 h2{font-size:23px;margin:12px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#1a2a20;padding:13px;border-radius:12px}.stat b{font-size:25px;display:block}.stat span,.muted{color:var(--muted);font-size:13px}
 button,.btn{background:var(--green);color:#071109;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.alt{background:#26382c;color:#effff2;border:1px solid #3b5542}
 input,select{width:100%;padding:12px;background:#0b140e;border:1px solid #38503e;color:white;border-radius:9px;margin:5px 0 12px}label{font-size:12px;color:var(--muted)}.hidden{display:none!important}.tag{font-size:11px;color:var(--green);border:1px solid #326342;padding:4px 8px;border-radius:99px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-</style></head><body>
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}.history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
 <header><div class="logo">🎯</div><div><h1>TARGET TITANS</h1><small>E-DART · TEAM APP</small></div><span class="tag" style="margin-left:auto">ONLINE</span></header>
 <main>
-<section id="auth" class="card"><h2>Willkommen bei TARGET TITANS</h2><p class="muted">Melde dich an oder registriere dich mit deinem Mannschafts-Einladungslink.</p>
-<div id="loginBox"><label>E-Mail</label><input id="email" type="email" autocomplete="email"><label>Passwort</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Anmelden</button> <button class="alt" onclick="showRegister()">Registrieren</button></div>
-<div id="registerBox" class="hidden"><label>Spielername</label><input id="playerName"><label>E-Mail</label><input id="regEmail" type="email"><label>Passwort (mind. 8 Zeichen)</label><input id="regPassword" type="password"><label>Einladungscode</label><input id="invite" placeholder="Code aus deinem Mannschaftslink"><button onclick="register()">Konto erstellen</button> <button class="alt" onclick="showLogin()">Zurück</button></div><p id="authMsg" class="muted"></p></section>
+<section id="auth" class="card">
+<h2>Willkommen bei TARGET TITANS</h2>
+<p class="muted">Melde dich an oder registriere dich mit deinem Mannschafts-Einladungscode.</p>
+<div id="loginBox">
+<label>E-Mail</label><input id="email" type="email" autocomplete="email">
+<label>Passwort</label><input id="password" type="password" autocomplete="current-password">
+<button onclick="login()">Anmelden</button> <button class="alt" onclick="showRegister()">Registrieren</button>
+</div>
+<div id="registerBox" class="hidden">
+<label>Spielername</label><input id="playerName" autocomplete="name">
+<label>E-Mail</label><input id="regEmail" type="email" autocomplete="email">
+<label>Passwort (mind. 8 Zeichen)</label><input id="regPassword" type="password" autocomplete="new-password">
+<label>Einladungscode</label><input id="invite" placeholder="Code aus deinem Mannschaftslink">
+<button onclick="register()">Konto erstellen</button> <button class="alt" onclick="showLogin()">Zurück</button>
+</div>
+<p id="authMsg" class="muted"></p>
+</section>
+
 <div id="app" class="hidden">
-<section id="home"><h2>Good Darts!</h2><p class="muted" id="hello"></p><div class="card" id="next">Noch kein Spiel eingetragen.</div><div class="grid"><div class="stat"><b id="gameCount">0</b><span>Spiele</span></div><div class="stat"><b id="memberCount">0</b><span>Spieler</span></div></div></section>
-<section id="games" class="hidden"><div class="row"><h2>Spielplan</h2><button id="newGameBtn" onclick="document.getElementById('gameForm').classList.toggle('hidden')">+ Termin</button></div><div id="gameList"></div><div id="gameForm" class="card hidden"><h3>Neues Spiel</h3><label>Gegner</label><input id="opponent"><label>Datum</label><input id="gameDate" type="date"><label>Uhrzeit</label><input id="gameTime" type="time" value="19:00"><label>Spielort</label><input id="venue"><label>Adresse</label><input id="address"><button onclick="createGame()">Speichern</button></div></section>
-<section id="vote" class="hidden"><h2>Abstimmen</h2><div id="voteList"></div></section><section id="stats" class="hidden"><h2>Spielerstatistik</h2><div id="statsList"></div><div id="resultsHistory"></div><div id="reportForm" class="card hidden"><h3>Ergebnis erfassen</h3><label>Spieler</label><select id="reportPlayer"></select><label>Ergebnis</label><select id="result"><option value="win">Sieg</option><option value="loss">Niederlage</option></select><label>Legs gewonnen</label><input id="legsW" type="number" min="0" value="0"><label>Legs verloren</label><input id="legsL" type="number" min="0" value="0"><label>180er</label><input id="tons" type="number" min="0" value="0"><label>Highfinish</label><input id="finish" type="number" min="0" value="0"><label>Average (optional)</label><input id="average" type="number" step=".01"><button onclick="saveReport()">Ergebnis speichern</button></div><button id="reportBtn" onclick="document.getElementById('reportForm').classList.toggle('hidden')">+ Kennzahlen erfassen</button></section>
-<section id="team" class="hidden"><h2>Team</h2><div class="card"><p id="role"></p><button id="inviteBtn" onclick="createInvite()">Einladungslink erstellen</button><p id="inviteOut" class="muted"></p></div><div id="members"></div></section>
-</div></main>
-<nav class="tabs hidden" id="tabs"><button class="active" onclick="tab('home',this)">⌂<br>Start</button><button onclick="tab('games',this)">▦<br>Spiele</button><button onclick="tab('vote',this)">☑<br>Abstimmen</button><button onclick="tab('stats',this)">🏆<br>Statistik</button><button onclick="tab('team',this)">♟<br>Team</button></nav>
+<section id="home">
+<h2>Good Darts!</h2><p class="muted" id="hello"></p>
+<div class="card" id="next">Noch kein Spiel eingetragen.</div>
+<div class="grid">
+<div class="stat"><b id="gameCount">0</b><span>Spiele</span></div>
+<div class="stat"><b id="memberCount">0</b><span>Spieler</span></div>
+</div>
+</section>
+
+<section id="games" class="hidden">
+<div class="row"><h2>Spielplan</h2><button id="newGameBtn" onclick="document.getElementById('gameForm').classList.toggle('hidden')">+ Termin</button></div>
+<div id="gameList"></div>
+<div id="gameForm" class="card hidden">
+<h3>Neues Spiel</h3><label>Gegner</label><input id="opponent">
+<label>Datum</label><input id="gameDate" type="date">
+<label>Uhrzeit</label><input id="gameTime" type="time" value="19:00">
+<label>Spielort</label><input id="venue">
+<label>Adresse</label><input id="address">
+<button onclick="createGame()">Speichern</button>
+</div>
+</section>
+
+<section id="vote" class="hidden"><h2>Abstimmen</h2><div id="voteList"></div></section>
+
+<section id="stats" class="hidden">
+<h2>Spielerstatistik</h2><div id="statsList"></div><div id="resultsHistory"></div>
+<div id="reportForm" class="card hidden">
+<h3>Ergebnis erfassen</h3><label>Spieler</label><select id="reportPlayer"></select>
+<label>Ergebnis</label><select id="result"><option value="win">Sieg</option><option value="loss">Niederlage</option></select>
+<label>Legs gewonnen</label><input id="legsW" type="number" min="0" value="0">
+<label>Legs verloren</label><input id="legsL" type="number" min="0" value="0">
+<label>180er</label><input id="tons" type="number" min="0" value="0">
+<label>Highfinish</label><input id="finish" type="number" min="0" value="0">
+<label>Average (optional)</label><input id="average" type="number" min="0" step=".01">
+<button onclick="saveReport()">Ergebnis speichern</button>
+</div>
+<button id="reportBtn" onclick="document.getElementById('reportForm').classList.toggle('hidden')">+ Kennzahlen erfassen</button>
+</section>
+
+<section id="team" class="hidden">
+<h2>Team</h2>
+<div class="card"><p id="role"></p><button id="inviteBtn" onclick="createInvite()">Einladungslink erstellen</button><p id="inviteOut" class="muted"></p></div>
+<div id="members"></div>
+</section>
+</div>
+</main>
+
+<nav class="tabs hidden" id="tabs">
+<button class="active" onclick="tab('home',this)">⌂<br>Start</button>
+<button onclick="tab('games',this)">▦<br>Spiele</button>
+<button onclick="tab('vote',this)">☑<br>Abstimmen</button>
+<button onclick="tab('stats',this)">🏆<br>Statistik</button>
+<button onclick="tab('team',this)">♟<br>Team</button>
+</nav>
+
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+
 const SUPABASE_URL='https://trhswmsgbzwvafudwggz.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_g4gg3jFojleeKuFAmUKVnQ_51NABcJz';
 const configured=!SUPABASE_URL.startsWith('PASTE_')&&!SUPABASE_ANON_KEY.startsWith('PASTE_');
 const sb=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const $=id=>document.getElementById(id);let profile=null;
-window.showRegister=()=>{$('loginBox').classList.add('hidden');$('registerBox').classList.remove('hidden')};window.showLogin=()=>{$('registerBox').classList.add('hidden');$('loginBox').classList.remove('hidden')};
+const $=id=>document.getElementById(id);
+let profile=null;
+let bootRunning=false;
+
 function msg(t){$('authMsg').textContent=t}
-window.login=async()=>{if(!sb)return msg('Backend noch nicht konfiguriert. Bitte zuerst README und Supabase-Einrichtung abschließen.');let {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)return msg(error.message);await boot()};
-window.register=async()=>{if(!sb)return msg('Backend noch nicht konfiguriert.');let invite=$('invite').value.trim(),name=$('playerName').value.trim(),email=$('regEmail').value.trim(),password=$('regPassword').value;if(!invite||!name||password.length<8)return msg('Bitte alle Felder ausfüllen; Passwort mindestens 8 Zeichen.');let {data,error}=await sb.auth.signUp({email,password,options:{data:{player_name:name,invite_code:invite}}});if(error)return msg(error.message);msg(data.session?'Registrierung erfolgreich.':'Bitte bestätige zuerst deine E-Mail. Danach kannst du dich anmelden.')};
-async function boot(){let {data:{user}}=await sb.auth.getUser();if(!user)return;let {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)return msg('Profil wird noch eingerichtet: '+error.message);profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('tabs').classList.remove('hidden');$('hello').textContent='Angemeldet als '+p.player_name;$('role').textContent=p.role==='captain'?'Du bist Mannschaftskapitän.':'Teammitglied';$('inviteBtn').classList.toggle('hidden',p.role!=='captain');await refresh()}
-window.tab=(id,el)=>{document.querySelectorAll('#app section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));el.classList.add('active')};
-async function refresh(){let [{data:g}, {data:m},{data:v},{data:s}]=await Promise.all([sb.from('games').select('*').order('starts_at'),sb.from('profiles').select('id,player_name,role'),sb.from('votes').select('*'),sb.from('player_stats').select('*,profiles(player_name)')]);g=g||[];m=m||[];$('gameCount').textContent=g.length;$('memberCount').textContent=m.length;let next=g[0];$('next').innerHTML=next?`<span class="tag">NÄCHSTES SPIEL</span><h3>TARGET TITANS vs. ${esc(next.opponent)}</h3><p class="muted">${new Date(next.starts_at).toLocaleString('de-DE')}<br>${esc(next.venue)} · ${esc(next.address)}</p><a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.address)}">Route mit Google Maps</a>`:'Noch kein Spiel eingetragen.';
-$('gameList').innerHTML=g.map(x=>`<div class="card"><b>TARGET TITANS vs. ${esc(x.opponent)}</b><p class="muted">${new Date(x.starts_at).toLocaleString('de-DE')}<br>${esc(x.venue)} · ${esc(x.address)}</p><a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.address)}">Route öffnen</a></div>`).join('')||'<p class="muted">Noch keine Spiele.</p>';
-$('voteList').innerHTML=g.map(x=>{let mine=(v||[]).find(y=>y.game_id===x.id&&y.user_id===profile.id);return `<div class="card"><b>${esc(x.opponent)}</b><p class="muted">${new Date(x.starts_at).toLocaleString('de-DE')}</p><p>Deine Rückmeldung: ${mine?.status||'Offen'}</p><div class="row">${['Dabei','Vielleicht','Nicht dabei'].map(z=>`<button onclick="castVote('${x.id}','${z}')">${z}</button>`).join('')}</div></div>`}).join('')||'<p class="muted">Keine Abstimmungen.</p>';
-$('members').innerHTML='<div class="card"><h3>Mitglieder</h3>'+m.map(x=>`<p>${esc(x.player_name)} ${x.role==='captain'?'· Kapitän':''}</p>`).join('')+'</div>';
-$('reportPlayer').innerHTML=m.map(x=>`<option value="${x.id}">${esc(x.player_name)}</option>`).join('');
-const {data:history,error:historyError}=await sb.from('match_results').select('*,profiles(player_name)').order('created_at',{ascending:false});
-if(historyError){$('resultsHistory').innerHTML='Fehler beim Laden: '+esc(historyError.message);return}
-$('resultsHistory').innerHTML='<h3>Ergebnisverlauf</h3>'+(history||[]).map(x=>`<div class="card"><b>${esc(x.profiles?.player_name||'Spieler')}</b><p>${x.result==='win'?'Sieg':'Niederlage'} | Legs: ${x.legs_won}:${x.legs_lost}</p><p>180er: ${x.one_eighties} | Highfinish: ${x.high_finish} | Average: ${x.average}</p></div>`).join('')||'<p>Noch keine Ergebnisse vorhanden.</p>'}
-const {data:history,error:historyError}=await sb.from('match_results').select('*,profiles(player_name)').order('created_at',{ascending:false});
-if(historyError){$('resultsHistory').innerHTML='Fehler beim Laden: '+esc(historyError.message);return}
-$('resultsHistory').innerHTML='<h3>Ergebnisverlauf</h3>'+(history||[]).map(x=>`<div class="card"><b>${esc(x.profiles?.player_name||'Spieler')}</b><p>${x.result==='win'?'Sieg':'Niederlage'} | Legs: ${x.legs_won}:${x.legs_lost}</p><p>180er: ${x.one_eighties} | Highfinish: ${x.high_finish} | Average: ${x.average}</p></div>`).join('')||'<p>Noch keine Ergebnisse vorhanden.</p>'}
-const {data:history,error:historyError}=await sb.from('match_results').select('*,profiles(player_name)').order('created_at',{ascending:false});
-if(historyError){$('resultsHistory').innerHTML='Fehler beim Laden: '+esc(historyError.message);return}
-$('resultsHistory').innerHTML='<h3>Ergebnisverlauf</h3>'+(history||[]).map(x=>`<div class="card"><b>${esc(x.profiles?.player_name||'Spieler')}</b><p>${x.result==='win'?'Sieg':'Niederlage'} | Legs: ${x.legs_won}:${x.legs_lost}</p><p>180er: ${x.one_eighties} | Highfinish: ${x.high_finish} | Average: ${x.average}</p></div>`).join('')||'<p>Noch keine Ergebnisse vorhanden.</p>'}
-window.createGame=async()=>{if(profile.role!=='captain')return alert('Nur der Kapitän darf Termine anlegen.');let starts_at=new Date($('gameDate').value+'T'+$('gameTime').value).toISOString();let {error}=await sb.from('games').insert({opponent:$('opponent').value,starts_at,venue:$('venue').value,address:$('address').value});if(error)return alert(error.message);$('gameForm').classList.add('hidden');await refresh()};
-window.castVote=async(id,status)=>{let dbStatus=String(status).toLowerCase().trim().replace(/\s+/g,'_');let {error}=await sb.from('votes').upsert({game_id:id,user_id:profile.id,status:dbStatus},{onConflict:'game_id,user_id'});if(error)alert(error.message);else refresh()};
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formatDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString('de-DE')}
 
+window.showRegister=()=>{$('loginBox').classList.add('hidden');$('registerBox').classList.remove('hidden');msg('')};
+window.showLogin=()=>{$('registerBox').classList.add('hidden');$('loginBox').classList.remove('hidden');msg('')};
 
-window.saveReport=async()=>{
-if(profile.role!=='captain')return alert('Nur der Kapitän darf Ergebnisse erfassen.');
-const playerId=$('reportPlayer').value;
-const win=$('result').value==='win';
-const legsW=Number($('legsW').value||0);
-const legsL=Number($('legsL').value||0);
-const tons=Number($('tons').value||0);
-const finish=Number($('finish').value||0);
-const avg=Number($('average').value||0);
-
-const {data:base,error:be}=await sb.from('player_stats_baseline').select('*').eq('player_id',playerId).maybeSingle();
-if(be)return alert(be.message);
-
-const {error:ie}=await sb.from('match_results').insert({
-player_id:playerId,
-result:win?'win':'loss',
-legs_won:legsW,
-legs_lost:legsL,
-one_eighties:tons,
-high_finish:finish,
-average:avg
-});
-if(ie)return alert(ie.message);
-
-const {data:rows,error:re}=await sb.from('match_results').select('*').eq('player_id',playerId);
-if(re)return alert(re.message);
-
-const b=base||{};
-const games=(b.games||0)+rows.length;
-const wins=(b.wins||0)+rows.filter(x=>x.result==='win').length;
-const losses=(b.losses||0)+rows.filter(x=>x.result==='loss').length;
-const legsWon=(b.legs_won||0)+rows.reduce((s,x)=>s+x.legs_won,0);
-const legsLost=(b.legs_lost||0)+rows.reduce((s,x)=>s+x.legs_lost,0);
-const total180s=(b.total_180s||0)+rows.reduce((s,x)=>s+x.one_eighties,0);
-const high=Math.max(b.high_finish||0,...rows.map(x=>x.high_finish||0));
-const average=games?((b.games||0)*(b.average||0)+rows.reduce((s,x)=>s+Number(x.average||0),0))/games:0;
-
-const {error:ue}=await sb.from('player_stats').upsert({
-player_id:playerId,
-games,wins,losses,
-legs_won:legsWon,
-legs_lost:legsLost,
-sets_won:b.sets_won||0,
-sets_lost:b.sets_lost||0,
-total_180s:total180s,
-high_finish:high,
-best_finish:Math.max(b.best_finish||0,high),
-average
-},{onConflict:'player_id'});
-
-if(ue)return alert('Ergebnis gespeichert, aber Statistik konnte nicht aktualisiert werden: '+ue.message);
-alert('Ergebnis und Gesamtstatistik erfolgreich gespeichert!');
-refresh();
+window.login=async()=>{
+ if(!sb)return msg('Backend noch nicht konfiguriert.');
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ if(!email||!password)return msg('Bitte E-Mail und Passwort eingeben.');
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error)return msg(error.message);
+ await boot();
 };
 
+window.register=async()=>{
+ if(!sb)return msg('Backend noch nicht konfiguriert.');
+ const invite=$('invite').value.trim();
+ const name=$('playerName').value.trim();
+ const email=$('regEmail').value.trim();
+ const password=$('regPassword').value;
+ if(!invite||!name||!email||password.length<8)return msg('Bitte alle Felder ausfüllen; Passwort mindestens 8 Zeichen.');
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{player_name:name,invite_code:invite}}});
+ if(error)return msg(error.message);
+ msg(data.session?'Registrierung erfolgreich.':'Bitte bestätige zuerst deine E-Mail. Danach kannst du dich anmelden.');
+};
 
-window.createInvite=async()=>{let {data,error}=await sb.rpc('create_team_invite');if(error)return alert(error.message);let link=location.origin+location.pathname+'?invite='+data;await navigator.clipboard.writeText(link);$('inviteOut').textContent='Einladungslink kopiert: '+link};
-function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const params=new URLSearchParams(location.search);if(params.get('invite')){$('invite').value=params.get('invite');showRegister()}
-if(sb)sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)boot()});if(sb)boot();else msg('Einrichtung erforderlich: Supabase-Projekt und Schlüssel in app.js eintragen.');
-</script></body></html>
+async function boot(){
+ if(!sb||bootRunning)return;
+ bootRunning=true;
+ try{
+  const {data:{user},error:userError}=await sb.auth.getUser();
+  if(userError)throw userError;
+  if(!user)return;
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(error)throw error;
+  profile=p;
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('tabs').classList.remove('hidden');
+  $('hello').textContent='Angemeldet als '+p.player_name;
+  $('role').textContent=p.role==='captain'?'Du bist Mannschaftskapitän.':'Teammitglied';
+  const captain=p.role==='captain';
+  $('inviteBtn').classList.toggle('hidden',!captain);
+  $('reportBtn').classList.toggle('hidden',!captain);
+  if(!captain)$('reportForm').classList.add('hidden');
+  $('newGameBtn').classList.toggle('hidden',!captain);
+  await refresh();
+ }catch(error){
+  msg('Anmeldung fehlgeschlagen: '+(error.message||String(error)));
+ }finally{
+  bootRunning=false;
+ }
+}
+
+window.tab=(id,el)=>{
+ document.querySelectorAll('#app section').forEach(s=>s.classList.add('hidden'));
+ $(id).classList.remove('hidden');
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ el.classList.add('active');
+};
+
+async function refresh(){
+ const [gamesResult,membersResult,votesResult,statsResult]=await Promise.all([
+  sb.from('games').select('*').order('starts_at'),
+  sb.from('profiles').select('id,player_name,role'),
+  sb.from('votes').select('*'),
+  sb.from('player_stats').select('*,profiles(player_name)')
+ ]);
+ if(gamesResult.error)throw gamesResult.error;
+ if(membersResult.error)throw membersResult.error;
+ if(votesResult.error)throw votesResult.error;
+ if(statsResult.error)throw statsResult.error;
+
+ const g=gamesResult.data||[];
+ const m=membersResult.data||[];
+ const v=votesResult.data||[];
+ const s=statsResult.data||[];
+
+ $('gameCount').textContent=g.length;
+ $('memberCount').textContent=m.length;
+
+ const next=g[0];
+ $('next').innerHTML=next
+  ? `<span class="tag">NÄCHSTES SPIEL</span><h3>TARGET TITANS vs. ${esc(next.opponent)}</h3><p class="muted">${formatDate(next.starts_at)}<br>${esc(next.venue)} · ${esc(next.address)}</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.address||'')}">Route mit Google Maps</a>`
+  : 'Noch kein Spiel eingetragen.';
+
+ $('gameList').innerHTML=g.map(x=>`<div class="card"><b>TARGET TITANS vs. ${esc(x.opponent)}</b><p class="muted">${formatDate(x.starts_at)}<br>${esc(x.venue)} · ${esc(x.address)}</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.address||'')}">Route öffnen</a></div>`).join('')||'<p class="muted">Noch keine Spiele.</p>';
+
+ $('voteList').innerHTML=g.map(x=>{
+  const mine=v.find(y=>y.game_id===x.id&&y.user_id===profile.id);
+  return `<div class="card"><b>${esc(x.opponent)}</b><p class="muted">${formatDate(x.starts_at)}</p><p>Deine Rückmeldung: ${esc(mine?.status||'Offen')}</p><div class="row">${[['Dabei','dabei'],['Vielleicht','vielleicht'],['Nicht dabei','nicht_dabei']].map(([label,status])=>`<button onclick="castVote('${x.id}','${status}')">${label}</button>`).join('')}</div></div>`;
+ }).join('')||'<p class="muted">Keine Abstimmungen.</p>';
+
+ $('members').innerHTML='<div class="card"><h3>Mitglieder</h3>'+m.map(x=>`<p>${esc(x.player_name)} ${x.role==='captain'?'· Kapitän':''}</p>`).join('')+'</div>';
+
+ $('reportPlayer').innerHTML=m.map(x=>`<option value="${x.id}">${esc(x.player_name)}</option>`).join('');
+
+ $('statsList').innerHTML='<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Spieler</th><th>Sp.</th><th>S/N</th><th>180</th><th>HF</th><th>Avg.</th></tr></thead><tbody>'+
+  s.map(x=>`<tr><td>${esc(x.profiles?.player_name||'Spieler')}</td><td>${Number(x.games||0)}</td><td>${Number(x.wins||0)}/${Number(x.losses||0)}</td><td>${Number(x.total_180s||0)}</td><td>${Number(x.high_finish||0)||'–'}</td><td>${x.average==null?'–':Number(x.average).toFixed(2)}</td></tr>`).join('')+
+  '</tbody></table></div></div>'||'<p>Noch keine Statistiken vorhanden.</p>';
+
+ const {data:history,error:historyError}=await sb.from('match_results').select('*,profiles(player_name)').order('created_at',{ascending:false});
+ if(historyError){
+  $('resultsHistory').innerHTML='<h3>Ergebnisverlauf</h3><p class="muted">Fehler beim Laden: '+esc(historyError.message)+'</p>';
+ }else{
+  $('resultsHistory').innerHTML='<h3>Ergebnisverlauf</h3>'+(history||[]).map(x=>`<div class="card"><b>${esc(x.profiles?.player_name||'Spieler')}</b><p>${x.result==='win'?'Sieg':'Niederlage'} | Legs: ${Number(x.legs_won||0)}:${Number(x.legs_lost||0)}</p><p>180er: ${Number(x.one_eighties||0)} | Highfinish: ${Number(x.high_finish||0)} | Average: ${Number(x.average||0).toFixed(2)}</p></div>`).join('')||'<p class="muted">Noch keine Ergebnisse vorhanden.</p>';
+ }
+}
+
+window.createGame=async()=>{
+ if(profile?.role!=='captain')return alert('Nur der Kapitän darf Termine anlegen.');
+ const date=$('gameDate').value;
+ const time=$('gameTime').value;
+ if(!date||!time||!$('opponent').value.trim())return alert('Bitte Gegner, Datum und Uhrzeit ausfüllen.');
+ const starts_at=new Date(date+'T'+time).toISOString();
+ const {error}=await sb.from('games').insert({opponent:$('opponent').value.trim(),starts_at,venue:$('venue').value.trim(),address:$('address').value.trim()});
+ if(error)return alert(error.message);
+ $('gameForm').classList.add('hidden');
+ await refresh();
+};
+
+window.castVote=async(id,status)=>{
+ const {error}=await sb.from('votes').upsert({game_id:id,user_id:profile.id,status},{onConflict:'game_id,user_id'});
+ if(error)alert(error.message);else await refresh();
+};
+
+window.saveReport=async()=>{
+ if(profile?.role!=='captain')return alert('Nur der Kapitän darf Ergebnisse erfassen.');
+ const playerId=$('reportPlayer').value;
+ if(!playerId)return alert('Bitte zuerst einen Spieler auswählen.');
+ const win=$('result').value==='win';
+ const legsW=Number($('legsW').value||0);
+ const legsL=Number($('legsL').value||0);
+ const tons=Number($('tons').value||0);
+ const finish=Number($('finish').value||0);
+ const avg=Number($('average').value||0);
+ if([legsW,legsL,tons,finish,avg].some(n=>!Number.isFinite(n)||n<0))return alert('Bitte nur gültige, nicht negative Zahlen eingeben.');
+
+ const {data:base,error:be}=await sb.from('player_stats_baseline').select('*').eq('player_id',playerId).maybeSingle();
+ if(be)return alert(be.message);
+
+ const {error:ie}=await sb.from('match_results').insert({
+  player_id:playerId,result:win?'win':'loss',legs_won:legsW,legs_lost:legsL,
+  one_eighties:tons,high_finish:finish,average:avg
+ });
+ if(ie)return alert(ie.message);
+
+ const {data:rows,error:re}=await sb.from('match_results').select('*').eq('player_id',playerId);
+ if(re)return alert('Ergebnis wurde gespeichert, aber die Berechnung konnte nicht geladen werden: '+re.message);
+
+ const b=base||{};
+ const games=Number(b.games||0)+rows.length;
+ const wins=Number(b.wins||0)+rows.filter(x=>x.result==='win').length;
+ const losses=Number(b.losses||0)+rows.filter(x=>x.result==='loss').length;
+ const legsWon=Number(b.legs_won||0)+rows.reduce((sum,x)=>sum+Number(x.legs_won||0),0);
+ const legsLost=Number(b.legs_lost||0)+rows.reduce((sum,x)=>sum+Number(x.legs_lost||0),0);
+ const total180s=Number(b.total_180s||0)+rows.reduce((sum,x)=>sum+Number(x.one_eighties||0),0);
+ const high=Math.max(Number(b.high_finish||0),...rows.map(x=>Number(x.high_finish||0)));
+ const average=games?((Number(b.games||0)*Number(b.average||0)+rows.reduce((sum,x)=>sum+Number(x.average||0),0))/games):0;
+
+ const {error:ue}=await sb.from('player_stats').upsert({
+  player_id:playerId,games,wins,losses,legs_won:legsWon,legs_lost:legsLost,
+  sets_won:Number(b.sets_won||0),sets_lost:Number(b.sets_lost||0),
+  total_180s:total180s,high_finish:high,best_finish:Math.max(Number(b.best_finish||0),high),average
+ },{onConflict:'player_id'});
+
+ if(ue)return alert('Ergebnis gespeichert, aber Statistik konnte nicht aktualisiert werden: '+ue.message);
+ alert('Ergebnis und Gesamtstatistik erfolgreich gespeichert!');
+ await refresh();
+};
+
+window.createInvite=async()=>{
+ if(profile?.role!=='captain')return alert('Nur der Kapitän darf Einladungslinks erstellen.');
+ const {data,error}=await sb.rpc('create_team_invite');
+ if(error)return alert('Einladungsfunktion ist in Supabase noch nicht eingerichtet: '+error.message);
+ const code=typeof data==='string'?data:data?.code;
+ if(!code)return alert('Es wurde kein Einladungscode zurückgegeben.');
+ const link=location.origin+location.pathname+'?invite='+encodeURIComponent(code);
+ $('inviteOut').textContent='Einladungslink: '+link;
+ try{await navigator.clipboard.writeText(link);$('inviteOut').textContent='Einladungslink kopiert: '+link;}
+ catch{$('inviteOut').textContent='Bitte diesen Link manuell kopieren: '+link;}
+};
+
+const params=new URLSearchParams(location.search);
+if(params.get('invite')){$('invite').value=params.get('invite');showRegister();}
+
+if(sb){
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(session?.user && event!=='TOKEN_REFRESHED')boot();
+ });
+ boot();
+}else{
+ msg('Einrichtung erforderlich: Supabase-Projekt und Schlüssel konfigurieren.');
+}
+</script>
+</body>
+</html>
