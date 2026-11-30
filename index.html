@@ -105,8 +105,8 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://trhswmsgbzwvafudwggz.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_g4gg3jFojleeKuFAmUKVnQ_51NABcJz';
 const configured=!SUPABASE_URL.startsWith('PASTE_')&&!SUPABASE_ANON_KEY.startsWith('PASTE_');
-const sb=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const $=id=>document.getElementById(id);
+window.sb=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const sb=window.sb;const $=id=>document.getElementById(id);
 let profile=null;
 let bootRunning=false;
 
