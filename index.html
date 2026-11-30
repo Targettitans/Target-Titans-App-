@@ -84,6 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <p id="role"></p>
   <button id="inviteBtn" onclick="createInvite()">Einladungslink erstellen</button>
   <button onclick="enablePush()">Push-Benachrichtigungen aktivieren</button>
+  <button onclick="testPush()">Push-Nachricht testen</button>
   <p id="inviteOut" class="muted"></p>
   <p id="pushStatus" class="muted"></p>
 </div>
@@ -398,6 +399,25 @@ const key = urlBase64ToUint8Array(publicKey);
   }
 };
 
-</script>
+window.testPush = async function() {
+  const status = document.getElementById('pushStatus');
+  status.textContent = 'Push-Nachricht wird gesendet ...';
+
+  try {
+    const { data, error } = await window.sb.functions.invoke('send-push', {
+      body: {
+        message: '🎯 TARGET TITANS: Deine Push-Benachrichtigung funktioniert!'
+      }
+    });
+
+    if (error) throw error;
+
+    status.textContent = data.message || 
+      'Versand abgeschlossen. Gesendet: ' + data.sent;
+
+  } catch (error) {
+    status.textContent = 'Fehler beim Senden: ' + error.message;
+  }
+};</script>
 </body>
 </html>
