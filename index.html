@@ -47,35 +47,62 @@ $('reportPlayer').innerHTML=m.map(x=>`<option value="${x.id}">${esc(x.player_nam
 window.createGame=async()=>{if(profile.role!=='captain')return alert('Nur der Kapitän darf Termine anlegen.');let starts_at=new Date($('gameDate').value+'T'+$('gameTime').value).toISOString();let {error}=await sb.from('games').insert({opponent:$('opponent').value,starts_at,venue:$('venue').value,address:$('address').value});if(error)return alert(error.message);$('gameForm').classList.add('hidden');await refresh()};
 window.castVote=async(id,status)=>{let dbStatus=String(status).toLowerCase().trim().replace(/\s+/g,'_');let {error}=await sb.from('votes').upsert({game_id:id,user_id:profile.id,status:dbStatus},{onConflict:'game_id,user_id'});if(error)alert(error.message);else refresh()};
 
+
 window.saveReport=async()=>{
 if(profile.role!=='captain')return alert('Nur der Kapitän darf Ergebnisse erfassen.');
 const playerId=$('reportPlayer').value;
-const {data:old,error:readError}=await sb.from('player_stats').select('*').eq('player_id',playerId).maybeSingle();
-if(readError)return alert(readError.message);
 const win=$('result').value==='win';
 const legsW=Number($('legsW').value||0);
 const legsL=Number($('legsL').value||0);
 const tons=Number($('tons').value||0);
 const finish=Number($('finish').value||0);
-const avg=$('average').value===''?null:Number($('average').value);
-const stats={
+const avg=Number($('average').value||0);
+
+const {data:base,error:be}=await sb.from('player_stats_baseline').select('*').eq('player_id',playerId).maybeSingle();
+if(be)return alert(be.message);
+
+const {error:ie}=await sb.from('match_results').insert({
 player_id:playerId,
-games:(old?.games||0)+1,
-wins:(old?.wins||0)+(win?1:0),
-losses:(old?.losses||0)+(win?0:1),
-legs_won:(old?.legs_won||0)+legsW,
-legs_lost:(old?.legs_lost||0)+legsL,
-sets_won:old?.sets_won||0,
-sets_lost:old?.sets_lost||0,
-total_180s:(old?.total_180s||0)+tons,
-high_finish:Math.max(old?.high_finish||0,finish),
-best_finish:Math.max(old?.best_finish||0,finish),
-average:avg??old?.average??0
+result:win?'win':'loss',
+legs_won:legsW,
+legs_lost:legsL,
+one_eighties:tons,
+high_finish:finish,
+average:avg
+});
+if(ie)return alert(ie.message);
+
+const {data:rows,error:re}=await sb.from('match_results').select('*').eq('player_id',playerId);
+if(re)return alert(re.message);
+
+const b=base||{};
+const games=(b.games||0)+rows.length;
+const wins=(b.wins||0)+rows.filter(x=>x.result==='win').length;
+const losses=(b.losses||0)+rows.filter(x=>x.result==='loss').length;
+const legsWon=(b.legs_won||0)+rows.reduce((s,x)=>s+x.legs_won,0);
+const legsLost=(b.legs_lost||0)+rows.reduce((s,x)=>s+x.legs_lost,0);
+const total180s=(b.total_180s||0)+rows.reduce((s,x)=>s+x.one_eighties,0);
+const high=Math.max(b.high_finish||0,...rows.map(x=>x.high_finish||0));
+const average=games?((b.games||0)*(b.average||0)+rows.reduce((s,x)=>s+Number(x.average||0),0))/games:0;
+
+const {error:ue}=await sb.from('player_stats').upsert({
+player_id:playerId,
+games,wins,losses,
+legs_won:legsWon,
+legs_lost:legsLost,
+sets_won:b.sets_won||0,
+sets_lost:b.sets_lost||0,
+total_180s:total180s,
+high_finish:high,
+best_finish:Math.max(b.best_finish||0,high),
+average
+},{onConflict:'player_id'});
+
+if(ue)return alert('Ergebnis gespeichert, aber Statistik konnte nicht aktualisiert werden: '+ue.message);
+alert('Ergebnis und Gesamtstatistik erfolgreich gespeichert!');
+refresh();
 };
-const {error}=await sb.from('player_stats').upsert(stats,{onConflict:'player_id'});
-if(error)alert(error.message);
-else{alert('Ergebnis erfolgreich gespeichert!');refresh()}
-};
+
 
 window.createInvite=async()=>{let {data,error}=await sb.rpc('create_team_invite');if(error)return alert(error.message);let link=location.origin+location.pathname+'?invite='+data;await navigator.clipboard.writeText(link);$('inviteOut').textContent='Einladungslink kopiert: '+link};
 function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
