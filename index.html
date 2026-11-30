@@ -343,11 +343,17 @@ window.enablePush = async function() {
 
     const publicKey = 'BCGYKLBsDCaD-qaKuBB2CgKIRqz_cTjCMlajAnghD2YZp8hYtAWNEBcMKQ6qgwVKLiWRdCfBpuRmiX06q1MCRc0';
 
-    const padding = '='.repeat((4 - publicKey.length % 4) % 4);
-    const key = Uint8Array.from(
-      atob(publicKey.replace(/-/g, '+').replace(/_/g, '/') + padding),
-      c => c.charCodeAt(0)
-    );
+    function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const rawData = window.atob(base64);
+  return Uint8Array.from(rawData, char => char.charCodeAt(0));
+}
+
+const key = urlBase64ToUint8Array(publicKey);
 
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
