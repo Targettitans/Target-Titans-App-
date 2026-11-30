@@ -27,8 +27,8 @@ input,select{width:100%;padding:12px;background:#0b140e;border:1px solid #38503e
 <nav class="tabs hidden" id="tabs"><button class="active" onclick="tab('home',this)">⌂<br>Start</button><button onclick="tab('games',this)">▦<br>Spiele</button><button onclick="tab('vote',this)">☑<br>Abstimmen</button><button onclick="tab('stats',this)">🏆<br>Statistik</button><button onclick="tab('team',this)">♟<br>Team</button></nav>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const SUPABASE_URL='PASTE_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY='PASTE_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://trhswmsgbzwvafudwggz.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_g4gg3jFojleeKuFAmUKVnQ_51NABcJz';
 const configured=!SUPABASE_URL.startsWith('PASTE_')&&!SUPABASE_ANON_KEY.startsWith('PASTE_');
 const sb=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);let profile=null;
