@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -309,8 +310,6 @@ if(sb){
  msg('Einrichtung erforderlich: Supabase-Projekt und Schlüssel konfigurieren.');
 }
 </script>
- 
-
 
 <script>
 if ('serviceWorker' in navigator) {
@@ -325,13 +324,24 @@ if ('serviceWorker' in navigator) {
 }
 
 window.enablePush = async function() {
+  const status = document.getElementById('pushStatus');
+
   try {
+    status.textContent = 'Push-Verbindung wird vorbereitet ...';
+
     if (!window.sb) {
       throw new Error('Supabase ist nicht verbunden.');
     }
 
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
       throw new Error('Push wird von diesem Browser nicht unterstützt.');
+    }
+
+    // Zuerst prüfen, ob der Benutzer angemeldet ist.
+    const { data, error: authError } = await window.sb.auth.getUser();
+
+    if (authError || !data.user) {
+      throw new Error('Bitte zuerst anmelden.');
     }
 
     const permission = await Notification.requestPermission();
@@ -341,46 +351,79 @@ window.enablePush = async function() {
     }
 
     const registration = await navigator.serviceWorker.ready;
+    const user = data.user;
 
-    const publicKey = 'BCGYKLBsDCaD-qaKuBB2CgKIRqz_cTjCMlajAnghD2YZp8hYtAWNEBcMKQ6qgwVKLiWRdCfBpuRmiX06q1MCRc0';
+    // Eine eventuell lokal gespeicherte alte Verbindung entfernen.
+    const oldSubscription = await registration.pushManager.getSubscription();
+
+    if (oldSubscription) {
+      const oldEndpoint = oldSubscription.endpoint;
+      await oldSubscription.unsubscribe();
+
+      // Den zugehörigen alten Eintrag dieses Kontos ebenfalls entfernen.
+      const { error: oldDeleteError } = await window.sb
+        .from('push_subscriptions')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('endpoint', oldEndpoint);
+
+      if (oldDeleteError) throw oldDeleteError;
+    }
+
+    // Alte bzw. abgelaufene Verbindungen dieses Kontos entfernen.
+    // So werden beim Test nicht weiterhin alte Geräte-Endpunkte angesprochen.
+    const { error: cleanupError } = await window.sb
+      .from('push_subscriptions')
+      .delete()
+      .eq('user_id', user.id);
+
+    if (cleanupError) throw cleanupError;
+
+    // Aktueller öffentlicher VAPID-Schlüssel.
+    const publicKey =
+      'BCGYKLBsDCaD-qaKuBB2CgKIRqz_cTjCMlajAnghD2YZp8hYtAWNEBcMKQ6qgwVKLiWRdCfBpuRmiX06q1MCRc0';
 
     function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding)
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
 
-  const rawData = window.atob(base64);
-  return Uint8Array.from(rawData, char => char.charCodeAt(0));
-}
+      const rawData = window.atob(base64);
 
-const key = urlBase64ToUint8Array(publicKey);
+      return Uint8Array.from(
+        rawData,
+        char => char.charCodeAt(0)
+      );
+    }
 
+    const key = urlBase64ToUint8Array(publicKey);
+
+    // Neue Verbindung mit dem aktuellen VAPID-Schlüssel erstellen.
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: key
     });
 
-    const { data, error: authError } = await window.sb.auth.getUser();
-
-    if (authError || !data.user) {
-      throw new Error('Bitte zuerst anmelden.');
-    }
-
-    const user = data.user;
     const json = subscription.toJSON();
 
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+      throw new Error('Push-Verbindungsdaten sind unvollständig.');
+    }
+
+    // Neue Verbindung in Supabase speichern.
     const { error: saveError } = await window.sb
       .from('push_subscriptions')
-      .upsert({
+      .insert({
         user_id: user.id,
         endpoint: json.endpoint,
         p256dh: json.keys.p256dh,
         auth: json.keys.auth
-      }, { onConflict: 'endpoint' });
+      });
 
     if (saveError) throw saveError;
 
+    // Push-Benachrichtigungen für dieses Konto einschalten.
     const { error: prefError } = await window.sb
       .from('notification_preferences')
       .upsert({
@@ -390,12 +433,11 @@ const key = urlBase64ToUint8Array(publicKey);
 
     if (prefError) throw prefError;
 
-    document.getElementById('pushStatus').textContent =
+    status.textContent =
       'Push-Benachrichtigungen sind aktiviert.';
 
   } catch (error) {
-    document.getElementById('pushStatus').textContent =
-      'Fehler: ' + error.message;
+    status.textContent = 'Fehler: ' + (error.message || String(error));
   }
 };
 
@@ -412,12 +454,13 @@ window.testPush = async function() {
 
     if (error) throw error;
 
-    status.textContent = data.message || 
+    status.textContent = data.message ||
       'Versand abgeschlossen. Gesendet: ' + data.sent;
 
   } catch (error) {
     status.textContent = 'Fehler beim Senden: ' + error.message;
   }
-};</script>
+};
+</script>
 </body>
 </html>
